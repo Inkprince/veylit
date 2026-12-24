@@ -450,6 +450,15 @@ func testModel() async throws {
     let endpoint = NWEndpoint.hostPort(host: "10.0.0.9", port: 1)
     let one = DropDevice(phone: "aaaa", name: "Pixel", kind: .phone, endpoint: endpoint), two = DropDevice(phone: "bbbb", name: "Pixel", kind: .phone, endpoint: endpoint)
     check(one.id != two.id && one.memoryKey == two.memoryKey && one.memoryKey != DropDevice.key("Pixel"), "a phone is remembered by name, not by its passing ID")
+    let code = QuickShareInvite()
+    func sighting(_ id: String, scanned: Bool = false) -> QuickShareDiscovery.Found { .init(id: id, advert: QuickShareAdvert(name: "Pixel", kind: .phone, qrData: scanned ? code.token : nil), endpoint: endpoint) }
+    var silent = SilentPhones()
+    func listed(_ f: [QuickShareDiscovery.Found]) -> [String] { silent.filter(f) { code.match($0) != nil }.map(\.id) }
+    silent.add("aaaa")
+    check(listed([sighting("aaaa"), sighting("bbbb")]) == ["bbbb"] && listed([sighting("aaaa")]).isEmpty, "a phone that didn't answer drops off the list")
+    check(listed([]).isEmpty && listed([sighting("aaaa")]) == ["aaaa"], "and returns when it announces itself again")
+    silent.add("aaaa")
+    check(listed([sighting("aaaa", scanned: true)]) == ["aaaa"], "or as soon as it scans a code")
     let plans = await MainActor.run { [DropModel.shared.plan(for: one, forced: nil), DropModel.shared.plan(for: one, forced: .bluetooth)] }
     check(plans == [[.quickShare], []], "phones only ever go through Quick Share")
 }

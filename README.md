@@ -208,8 +208,8 @@ With Settings → Today & Alerts → *Allow Shortcuts* on:
   [docs/VEYLIT-DROP.md](docs/VEYLIT-DROP.md) for what's verified and the manual test plan.
   macOS has no Wi-Fi Direct, so the PC must share a network with the Mac or use Bluetooth.
 - Sending to Android is an independent implementation of Google's Quick Share protocol. It's tested
-  against Google's own receiver on an Android 17 emulator, but **not yet on a physical phone**, and
-  not on a Samsung. macOS can't send the Bluetooth signal that wakes Quick Share, so the phone scans
+  against Google's own receiver on an Android 17 emulator, and has sent a file to a Samsung Galaxy
+  S22 Ultra. Other phones are still untested. macOS can't send the Bluetooth signal that wakes Quick Share, so the phone scans
   a code or opens its Receive screen, and it must share a Wi-Fi network with the Mac.
 - Releases are self-signed, not notarised by Apple (that needs a paid developer account). macOS
   asks you to confirm Veylit once on first launch. Pass `VEYLIT_SIGN_IDENTITY` and

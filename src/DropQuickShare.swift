@@ -84,6 +84,20 @@ final class QuickShareDiscovery: @unchecked Sendable {
     }
 }
 
+/// Phones that were listed but didn't answer. One that leaves without a goodbye
+/// (switched off, out of range) can stay listed on the network for over an
+/// hour, so it's left out until its announcement goes away or it scans a code.
+struct SilentPhones {
+    private var ids: Set<String> = []
+
+    mutating func add(_ id: String) { ids.insert(id) }
+
+    mutating func filter(_ found: [QuickShareDiscovery.Found], scanned: (QuickShareAdvert) -> Bool) -> [QuickShareDiscovery.Found] {
+        ids.formIntersection(found.filter { !scanned($0.advert) }.map(\.id))
+        return found.filter { !ids.contains($0.id) }
+    }
+}
+
 // MARK: - Sender
 
 /// Sends files to one device through Quick Share. Everything runs on a private

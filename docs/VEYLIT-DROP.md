@@ -177,6 +177,7 @@ Seen on Google's receiver, and easy to trip over:
 * The phone and the Mac need the same network. Guest Wi-Fi often stops devices from seeing each other.
 * A *visible* phone that scans repeats a token from the code on the local network, where someone else could copy it. If two devices answer one code at once, Veylit sends to neither and shows both to choose from.
 * As with Quick Share itself, comparing the PIN is what rules out someone in the middle when a phone is picked by name.
+* A phone that leaves without a goodbye can stay listed for a while. If it doesn't answer, Veylit hides it until it announces itself again.
 * Phones only. PCs, Macs and Chromebooks that announce Quick Share aren't listed.
 * Receiving from a phone isn't supported.
 
@@ -186,7 +187,8 @@ Seen on Google's receiver, and easy to trip over:
 |---|---|
 | **Against Google's receiver** (Android 17 emulator, Play services 26.45) | Scan and send from the real app, including decoding the code from its screen; one and several files; folders; Unicode names; accept and decline with matching PINs; cancel from either side; 500 MB byte-identical with the sender at 21 MB of memory |
 | **In `tests/QuickShareTests.swift`** | Every message byte for byte against Google's `.proto` files; key exchange and encryption against separately computed vectors and OpenSSL; a recorded real advert; transfers to a simulated phone with every failure above; 1 GB (`VEYLIT_BIG_GB=5` for more) |
-| **Not tested** | A physical phone, any Samsung, real Wi-Fi speed, older Android versions, AirDrop to Android. The emulator can't join the Mac's network, so its advert and connection were relayed. |
+| **On a physical phone** | A Samsung Galaxy S22 Ultra over Wi-Fi: one 0.9 MB audio file, confirmed by the phone |
+| **Not tested** | Other phones, older Android versions, large files and speed over real Wi-Fi, AirDrop to Android. The emulator can't join the Mac's network, so its advert and connection were relayed. |
 
 ### Trying it on a phone
 

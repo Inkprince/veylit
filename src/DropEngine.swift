@@ -274,6 +274,7 @@ final class DropModel {
     @ObservationIgnored private let phones = QuickShareDiscovery()
     @ObservationIgnored private let server = DropLinkServer()
     @ObservationIgnored private var phonesInSight: [QuickShareDiscovery.Found] = []
+    @ObservationIgnored private var silentPhones = SilentPhones()
     @ObservationIgnored private var demand = 0
     @ObservationIgnored private var sweep: Timer?
     @ObservationIgnored private var ticker: Timer?
@@ -401,6 +402,7 @@ final class DropModel {
     private func found(phones found: [QuickShareDiscovery.Found]) {
         phonesInSight = found
         let invite = phoneInvite?.invite
+        let found = silentPhones.filter(found) { invite?.match($0) != nil }
         var fresh: [DropDevice] = [], scanned: [DropDevice] = []
         for f in found {
             let match = invite?.match(f.advert)
@@ -570,8 +572,14 @@ final class DropModel {
 
     private func runQuickShare(_ t: DropTransfer, files: [DropSendFile], invite: QuickShareInvite?) async throws {
         guard let phone = (devices.first { $0.id == t.device.id } ?? t.device).phone else { throw DropError.unreachable("\(t.device.name) isn't on this network.") }
-        let link = try await TCPLink.connect(to: phone.endpoint, name: t.device.name, timeout: 8, queue: DispatchQueue(label: "app.veylit.drop.tcp"),
+        let link: TCPLink
+        do {
+            link = try await TCPLink.connect(to: phone.endpoint, name: t.device.name, timeout: 8, queue: DispatchQueue(label: "app.veylit.drop.tcp"),
                                              refused: "The phone refused the connection.")
+        } catch {
+            if (error as? DropError) != .cancelled { silentPhones.add(String(t.device.id.dropFirst("phone:".count))) }
+            throw error
+        }
         let counter = t.counter
         let sender = QuickShareSender(link: link, name: DropModel.macName, files: files, invite: invite) { event in
             switch event {
